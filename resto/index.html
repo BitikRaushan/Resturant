@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant QR Order System</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #e74c3c;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--primary);
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+            border-bottom: 3px double var(--primary);
+        }
+
+        .restaurant-name {
+            font-size: 2.5rem;
+            font-style: italic;
+            color: var(--primary);
+        }
+
+        /* Mobile View Tabs (hidden on desktop) */
+        .mobile-tabs {
+            display: none;
+            justify-content: space-around;
+            background: var(--primary);
+            margin-bottom: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: white;
+            padding: 15px 10px;
+            flex: 1;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background-color: var(--accent);
+        }
+
+        /* 3-Column Layout */
+        .container {
+            display: flex;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .column {
+            flex: 1;
+            background: var(--card);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-top: 4px solid var(--primary);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        /* Order Section Styles */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .order-summary-list {
+            list-style: none;
+            margin-top: 20px;
+        }
+
+        .order-summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #eee;
+        }
+
+        /* Menu Section Styles */
+        .menu-category {
+            margin-bottom: 20px;
+        }
+
+        .category-title {
+            background: #f1f2f6;
+            padding: 5px 10px;
+            font-weight: bold;
+            border-left: 4px solid var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .add-btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .add-btn:hover {
+            background-color: #c0392b;
+        }
+
+        /* Bill Section Styles */
+        .bill-details {
+            background: #fffdf0;
+            border: 1px dashed #f1c40f;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 25px;
+        }
+
+        .bill-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .total-row {
+            border-top: 2px solid var(--primary);
+            padding-top: 10px;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .pay-btn {
+            width: 100%;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .pay-btn:hover {
+            background-color: #219653;
+        }
+
+        /* Responsive Design for Mobile Devices */
+        @media (max-width: 768px) {
+            .mobile-tabs {
+                display: flex;
+            }
+            .container {
+                flex-direction: column;
+            }
+            .column {
+                display: none; /* Controlled by JS tabs */
+            }
+            .column.active-tab {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1 class="restaurant-name">✨ Gourmet Kitchen ✨</h1>
+    </header>
+
+    <!-- Navigation for Mobile screens -->
+    <div class="mobile-tabs">
+        <button class="tab-btn active" onclick="switchTab('order-col', this)">Order</button>
+        <button class="tab-btn" onclick="switchTab('menu-col', this)">Menu</button>
+        <button class="tab-btn" onclick="switchTab('bill-col', this)">Bill</button>
+    </div>
+
+    <div class="container">
+        
+        <!-- COLUMN 1: ORDER -->
+        <section id="order-col" class="column active-tab">
+            <h2>Order Details</h2>
+            <div class="form-group">
+                <label for="customer-name">Name / Table Number</label>
+                <input type="text" id="customer-name" placeholder="e.g., John - Table 5" value="Table 5">
+            </div>
+            
+            <h3 style="margin-top: 20px;">Current Items</h3>
+            <ul class="order-summary-list" id="order-items-list">
+                <!-- Dynamically populated -->
+                <p style="color: #888; text-align: center; margin-top: 10px;">No items selected yet. Visit Menu!</p>
+            </ul>
+        </section>
+
+        <!-- COLUMN 2: MENU -->
+        <section id="menu-col" class="column">
+            <h2>Our Menu</h2>
+            
+            <div class="menu-category">
+                <div class="category-title">Veg</div>
+                <div class="menu-item">
+                    <span>Paneer Tikka</span>
+                    <span>$12.00 <button class="add-btn" onclick="addToOrder('Paneer Tikka', 12.00)">+</button></span>
+                </div>
+                <div class="menu-item">
+                    <span>Veg Burger</span>
+                    <span>$8.50 <button class="add-btn" onclick="addToOrder('Veg Burger', 8.50)">+</button></span>
+                </div>
+            </div>
+
+            <div class="menu-category">
+                <div class="category-title">Non-Veg</div>
+                <div class="menu-item">
+                    <span>Butter Chicken</span>
+                    <span>$15.00 <button class="add-btn" onclick="addToOrder('Butter Chicken', 15.00)">+</button></span>
+                </div>
+            </div>
+
+            <div class="menu-category">
+                <div class="category-title">Pizza</div>
+                <div class="menu-item">
+                    <span>Margherita Pizza</span>
+                    <span>$11.00 <button class="add-btn" onclick="addToOrder('Margherita Pizza', 11.00)">+</button></span>
+                </div>
+                <div class="menu-item">
+                    <span>Pepperoni Pizza</span>
+                    <span>$14.00 <button class="add-btn" onclick="addToOrder('Pepperoni Pizza', 14.00)">+</button></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- COLUMN 3: BILL -->
+        <section id="bill-col" class="column">
+            <h2>Combined Bill</h2>
+            <div class="bill-details">
+                <div id="bill-items-container">
+                    <!-- Automatically added items go here -->
+                </div>
+                
+                <div class="bill-row total-row">
+                    <span>Grand Total:</span>
+                    <span id="grand-total">$0.00</span>
+                </div>
+            </div>
+
+            <button class="pay-btn" onclick="processPayment()">💳 Pay & Place Order</button>
+        </section>
+
+    </div>
+
+    <script>
+        // Data tracker for the cart/order
+        let currentOrder = [];
+
+        // 1. Function to handle mobile tab switching
+        function switchTab(columnId, buttonElement) {
+            // Hide all columns on mobile
+            document.querySelectorAll('.column').forEach(col => {
+                col.classList.remove('active-tab');
+            });
+            // Remove active style from all tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected column and highlight button
+            document.getElementById(columnId).classList.add('active-tab');
+            buttonElement.classList.add('active');
+        }
+
+        // 2. Add Item to Order Logic (Automatic calculation)
+        function addToOrder(itemName, price) {
+            // Check if item already exists in current order
+            const existingItem = currentOrder.find(item => item.name === itemName);
+            
+            if (existingItem) {
+                existingItem.qty += 1;
+            } else {
+                currentOrder.push({ name: itemName, price: price, qty: 1 });
+            }
+            
+            updateUI();
+        }
+
+        // 3. Update Order and Bill UI Automatically
+        function updateUI() {
+            const orderList = document.getElementById('order-items-list');
+            const billContainer = document.getElementById('bill-items-container');
+            const grandTotalSpan = document.getElementById('grand-total');
+            
+            // Reset containers
+            orderList.innerHTML = '';
+            billContainer.innerHTML = '';
+            
+            if(currentOrder.length === 0) {
+                orderList.innerHTML = '<p style="color: #888; text-align: center; margin-top: 10px;">No items selected yet. Visit Menu!</p>';
+                grandTotalSpan.innerText = '$0.00';
+                return;
+            }
+
+            let total = 0;
+
+            currentOrder.forEach(item => {
+                const itemTotal = item.price * item.qty;
+                total += itemTotal;
+
+                // Update Column 1 (Order List Visual)
+                const orderLi = document.createElement('li');
+                orderLi.className = 'order-summary-item';
+                orderLi.innerHTML = `<span>${item.name} <strong>x${item.qty}</strong></span> <span>$${itemTotal.toFixed(2)}</span>`;
+                orderList.appendChild(orderLi);
+
+                // Update Column 3 (Automatic Bill generation)
+                const billDiv = document.createElement('div');
+                billDiv.className = 'bill-row';
+                billDiv.innerHTML = `<span>${item.name} (${item.qty}x)</span> <span>$${itemTotal.toFixed(2)}</span>`;
+                billContainer.appendChild(billDiv);
+            });
+
+            // Set final total
+            grandTotalSpan.innerText = `$${total.toFixed(2)}`;
+        }
+
+        // 4. Submit Order / Pay action
+        function processPayment() {
+            const customer = document.getElementById('customer-name').value;
+            if(currentOrder.length === 0) {
+                alert("Please add items to your menu before placing an order!");
+                return;
+            }
+            alert(`Order placed successfully for ${customer}! Total Amount: ${document.getElementById('grand-total').innerText}`);
+            
+            // Reset after completion
+            currentOrder = [];
+            updateUI();
+        }
+    </script>
+</body>
+</html>
